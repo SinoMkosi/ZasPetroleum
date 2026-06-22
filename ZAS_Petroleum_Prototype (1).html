@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZAS Petroleum — Vehicle Service & Booking System</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Syne:wght@700;800&display=swap');
+
+  :root {
+    --navy:   #0B1F3A;
+    --blue:   #1A56DB;
+    --blue2:  #1E429F;
+    --red:    #C81E1E;
+    --gold:   #E3A008;
+    --green:  #057A55;
+    --light:  #F3F6FB;
+    --grey:   #6B7280;
+    --border: #E5E7EB;
+    --white:  #FFFFFF;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--light);
+    color: var(--navy);
+    min-height: 100vh;
+  }
+
+  /* ── PAGE SYSTEM ── */
+  .page { display: none; min-height: 100vh; }
+  .page.active { display: block; }
+
+  /* ── NAV ── */
+  nav {
+    background: var(--navy);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.2rem;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .nav-logo .dot { width: 10px; height: 10px; background: var(--gold); border-radius: 50%; }
+  .nav-links { display: flex; gap: 8px; align-items: center; }
+  .nav-links button {
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.75);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.875rem;
+    cursor: pointer;
+    padding: 6px 14px;
+    border-radius: 6px;
+    transition: all 0.2s;
+  }
+  .nav-links button:hover { background: rgba(255,255,255,0.1); color: white; }
+  .nav-links .btn-nav-primary {
+    background: var(--blue);
+    color: white;
+    font-weight: 600;
+  }
+  .nav-links .btn-nav-primary:hover { background: var(--blue2); }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 22px;
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+  .btn-primary { background: var(--blue); color: white; }
+  .btn-primary:hover { background: var(--blue2); transform: translateY(-1px); }
+  .btn-outline { background: transparent; border: 2px solid var(--navy); color: var(--navy); }
+  .btn-outline:hover { background: var(--navy); color: white; }
+  .btn-gold { background: var(--gold); color: var(--navy); }
+  .btn-gold:hover { background: #c98b00; }
+  .btn-red { background: var(--red); color: white; }
+  .btn-green { background: var(--green); color: white; }
+  .btn-lg { padding: 14px 32px; font-size: 1rem; }
+  .btn-sm { padding: 6px 14px; font-size: 0.8rem; }
+  .btn-full { width: 100%; justify-content: center; }
+
+  /* ── CARDS ── */
+  .card {
+    background: white;
+    border-radius: 14px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+    overflow: hidden;
+  }
+  .card-body { padding: 28px; }
+
+  /* ── FORMS ── */
+  .form-group { margin-bottom: 18px; }
+  .form-group label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--grey);
+    margin-bottom: 6px;
+  }
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    color: var(--navy);
+    background: white;
+    transition: border-color 0.2s;
+  }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    outline: none;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(26,86,219,0.12);
+  }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  /* ── BADGES ── */
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .badge-pending  { background: #FEF3C7; color: #92400E; }
+  .badge-progress { background: #DBEAFE; color: #1E40AF; }
+  .badge-done     { background: #D1FAE5; color: #065F46; }
+  .badge-cancel   { background: #FEE2E2; color: #991B1B; }
+
+  /* ── STATUS PILL ── */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+  .pill::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .pill-blue { background: #EFF6FF; color: var(--blue); }
+  .pill-green { background: #ECFDF5; color: var(--green); }
+  .pill-red { background: #FEF2F2; color: var(--red); }
+  .pill-gold { background: #FFFBEB; color: #92400E; }
+
+  /* ══════════════════════════════════════════════════
+     PAGE 1 — HOME
+  ══════════════════════════════════════════════════ */
+  .hero {
+    background: linear-gradient(135deg, var(--navy) 0%, #162d50 100%);
+    color: white;
+    padding: 100px 2rem 80px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(26,86,219,0.3) 0%, transparent 70%);
+  }
+  .hero-inner { max-width: 680px; margin: 0 auto; text-align: center; position: relative; }
+  .hero-tag {
+    display: inline-block;
+    background: rgba(227,160,8,0.2);
+    color: var(--gold);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 5px 16px;
+    border-radius: 20px;
+    margin-bottom: 22px;
+    border: 1px solid rgba(227,160,8,0.3);
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.2rem, 5vw, 3.4rem);
+    line-height: 1.1;
+    margin-bottom: 20px;
+    letter-spacing: -0.02em;
+  }
+  .hero h1 span { color: var(--gold); }
+  .hero p {
+    font-size: 1.1rem;
+    color: rgba(255,255,255,0.75);
+    line-height: 1.7;
+    margin-bottom: 36px;
+  }
+  .hero-btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+  .services-section { max-width: 1100px; margin: 0 auto; padding: 70px 2rem; }
+  .section-header { text-align: center; margin-bottom: 48px; }
+  .section-header h2 { font-family: 'Syne', sans-serif; font-size: 2rem; margin-bottom: 10px; }
+  .section-header p { color: var(--grey); font-size: 1rem; }
+
+  .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+  .service-card {
+    background: white;
+    border-radius: 14px;
+    padding: 28px 24px;
+    border: 1.5px solid var(--border);
+    transition: all 0.25s;
+    cursor: pointer;
+  }
+  .service-card:hover { border-color: var(--blue); transform: translateY(-3px); box-shadow: 0 8px 24px rgba(26,86,219,0.1); }
+  .service-icon {
+    width: 52px; height: 52px;
+    background: var(--light);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 16px;
+  }
+  .service-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
+  .service-card p { font-size: 0.85rem; color: var(--grey); line-height: 1.5; margin-bottom: 14px; }
+  .service-price { font-size: 1.1rem; font-weight: 800; color: var(--blue); }
+  .service-duration { font-size: 0.78rem; color: var(--grey); margin-top: 2px; }
+
+  .steps-section {
+    background: var(--navy);
+    color: white;
+    padding: 70px 2rem;
+  }
+  .steps-inner { max-width: 900px; margin: 0 auto; }
+  .steps-inner .section-header h2 { color: white; }
+  .steps-inner .section-header p { color: rgba(255,255,255,0.6); }
+  .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 32px; }
+  .step { text-align: center; }
+  .step-num {
+    width: 52px; height: 52px;
+    background: var(--blue);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 1.3rem;
+    color: white;
+    margin: 0 auto 16px;
+  }
+  .step h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 6px; }
+  .step p { font-size: 0.83rem; color: rgba(255,255,255,0.6); line-height: 1.6; }
+
+  footer {
+    background: #060F1E;
+    color: rgba(255,255,255,0.5);
+    text-align: center;
+    padding: 28px 2rem;
+    font-size: 0.83rem;
+  }
+
+  /* ══════════════════════════════════════════════════
+     PAGE 2 — LOGIN
+  ══════════════════════════════════════════════════ */
+  .auth-page {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .auth-left {
+    background: linear-gradient(160deg, var(--navy) 0%, #162d50 100%);
+    padding: 60px 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    color: white;
+  }
+  .auth-left h2 { font-family: 'Syne', sans-serif; font-size: 2.2rem; margin-bottom: 14px; line-height: 1.15; }
+  .auth-left p { color: rgba(255,255,255,0.65); line-height: 1.7; margin-bottom: 32px; }
+  .auth-features { list-style: none; }
+  .auth-features li {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 0.9rem; color: rgba(255,255,255,0.8);
+    margin-bottom: 12px;
+  }
+  .auth-features li::before {
+    content: '✓';
+    width: 22px; height: 22px;
+    background: var(--green);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .auth-right {
+    background: var(--light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px;
+  }
+  .auth-form { width: 100%; max-width: 400px; }
+  .auth-form .card-body { padding: 40px; }
+  .auth-form h3 { font-family: 'Syne', sans-serif; font-size: 1.5rem; margin-bottom: 6px; }
+  .auth-form .sub { color: var(--grey); font-size: 0.88rem; margin-bottom: 28px; }
+  .auth-link { color: var(--blue); cursor: pointer; font-weight: 600; text-decoration: underline; }
+  .divider { text-align: center; color: var(--grey); font-size: 0.83rem; margin: 16px 0; position: relative; }
+  .divider::before, .divider::after {
+    content: '';
+    position: absolute;
+    top: 50%; width: 42%;
+    height: 1px; background: var(--border);
+  }
+  .divider::before { left: 0; }
+  .divider::after { right: 0; }
+
+  /* ══════════════════════════════════════════════════
+     PAGE 3 — REGISTER
+  ══════════════════════════════════════════════════ */
+  .register-page {
+    max-width: 600px;
+    margin: 48px auto;
+    padding: 0 1.5rem;
+  }
+  .register-page .page-title { font-family: 'Syne', sans-serif; font-size: 1.8rem; margin-bottom: 6px; }
+  .register-page .page-sub { color: var(--grey); margin-bottom: 28px; }
+
+  /* ══════════════════════════════════════════════════
+     PAGE 4 — CUSTOMER DASHBOARD
+  ══════════════════════════════════════════════════ */
+  .dashboard { max-width: 1100px; margin: 0 auto; padding: 36px 2rem; }
+  .dash-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 32px; flex-wrap: wrap; gap: 16px; }
+  .dash-greeting h2 { font-family: 'Syne', sans-serif; font-size: 1.6rem; }
+  .dash-greeting p { color: var(--grey); font-size: 0.9rem; margin-top: 4px; }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px; }
+  .stat-card {
+    background: white;
+    border-radius: 12px;
+    padding: 22px 24px;
+    border: 1.5px solid var(--border);
+    display: flex; align-items: center; gap: 16px;
+  }
+  .stat-icon {
+    width: 48px; height: 48px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+  }
+  .stat-icon.blue { background: #EFF6FF; }
+  .stat-icon.green { background: #ECFDF5; }
+  .stat-icon.gold { background: #FFFBEB; }
+  .stat-icon.red { background: #FEF2F2; }
+  .stat-num { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 800; }
+  .stat-label { font-size: 0.8rem; color: var(--grey); }
+
+  .dash-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+
+  .section-title { font-family: 'Syne', sans-serif; font-size: 1.1rem; margin-bottom: 16px; }
+
+  .booking-table { width: 100%; border-collapse: collapse; }
+  .booking-table th {
+    text-align: left; padding: 10px 14px;
+    font-size: 0.75rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.05em;
+    color: var(--grey); background: var(--light);
+    border-bottom: 1.5px solid var(--border);
+  }
+  .booking-table td {
+    padding: 14px 14px;
+    font-size: 0.88rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .booking-table tr:last-child td { border-bottom: none; }
+  .booking-table tr:hover td { background: #FAFBFF; }
+
+  .vehicle-card {
+    background: linear-gradient(135deg, var(--navy) 0%, #162d50 100%);
+    border-radius: 12px;
+    padding: 22px;
+    color: white;
+    margin-bottom: 12px;
+  }
+  .vehicle-card .vc-make { font-size: 0.75rem; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 0.05em; }
+  .vehicle-card .vc-model { font-family: 'Syne', sans-serif; font-size: 1.2rem; margin: 4px 0 10px; }
+  .vehicle-card .vc-plate {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--navy);
+    padding: 3px 12px;
+    border-radius: 4px;
+    font-weight: 800;
+    font-size: 0.88rem;
+    letter-spacing: 0.08em;
+  }
+
+  /* ══════════════════════════════════════════════════
+     PAGE 5 — BOOK A SERVICE
+  ══════════════════════════════════════════════════ */
+  .booking-page { max-width: 760px; margin: 0 auto; padding: 40px 2rem; }
+  .booking-page .page-title { font-family: 'Syne', sans-serif; font-size: 1.8rem; margin-bottom: 6px; }
+  .booking-page .page-sub { color: var(--grey); margin-bottom: 32px; }
+
+  .steps-bar { display: flex; align-items: center; margin-bottom: 36px; }
+  .step-item { display: flex; align-items: center; gap: 8px; }
+  .step-circle {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; font-weight: 700;
+    border: 2px solid var(--border);
+    color: var(--grey);
+    background: white;
+  }
+  .step-circle.active { background: var(--blue); border-color: var(--blue); color: white; }
+  .step-circle.done { background: var(--green); border-color: var(--green); color: white; }
+  .step-label { font-size: 0.8rem; color: var(--grey); font-weight: 500; }
+  .step-label.active { color: var(--navy); font-weight: 700; }
+  .step-line { flex: 1; height: 2px; background: var(--border); margin: 0 8px; }
+  .step-line.done { background: var(--green); }
+
+  .service-select-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 24px; }
+  .service-option {
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .service-option:hover { border-color: var(--blue); }
+  .service-option.selected { border-color: var(--blue); background: #EFF6FF; }
+  .service-option h4 { font-size: 0.92rem; font-weight: 700; margin-bottom: 4px; }
+  .service-option .so-price { color: var(--blue); font-weight: 800; font-size: 1rem; }
+  .service-option .so-dur { font-size: 0.78rem; color: var(--grey); }
+
+  .confirm-box {
+    background: linear-gradient(135deg, var(--navy) 0%, #162d50 100%);
+    border-radius: 14px;
+    padding: 28px;
+    color: white;
+    margin-bottom: 24px;
+  }
+  .confirm-box h3 { font-family: 'Syne', sans-serif; margin-bottom: 18px; }
+  .confirm-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.1); font-size: 0.88rem; }
+  .confirm-row:last-child { border-bottom: none; }
+  .confirm-row .label { color: rgba(255,255,255,0.6); }
+  .confirm-row .value { font-weight: 600; }
+  .ref-box {
+    text-align: center;
+    background: var(--light);
+    border: 2px dashed var(--blue);
+    border-radius: 12px;
+    padding: 24px;
+  }
+  .ref-box .ref-num { font-family: 'Syne', sans-serif; font-size: 2rem; color: var(--blue); letter-spacing: 0.1em; }
+  .ref-box p { font-size: 0.85rem; color: var(--grey); margin-top: 6px; }
+
+  /* ══════════════════════════════════════════════════
+     PAGE 6 — MY BOOKINGS
+  ══════════════════════════════════════════════════ */
+  .my-bookings { max-width: 900px; margin: 0 auto; padding: 40px 2rem; }
+  .my-bookings .page-title { font-family: 'Syne', sans-serif; font-size: 1.8rem; margin-bottom: 6px; }
+  .my-bookings .page-sub { color: var(--grey); margin-bottom: 28px; }
+
+  .filter-bar { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+  .filter-btn {
+    padding: 7px 16px;
+    border-radius: 20px;
+    border: 1.5px solid var(--border);
+    background: white;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--grey);
+    transition: all 0.2s;
+  }
+  .filter-btn.active { background: var(--navy); color: white; border-color: var(--navy); }
+
+  .booking-item {
+    background: white;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    padding: 20px 24px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    transition: box-shadow 0.2s;
+  }
+  .booking-item:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+  .bi-service { font-weight: 700; font-size: 0.95rem; margin-bottom: 4px; }
+  .bi-meta { font-size: 0.8rem; color: var(--grey); }
+  .bi-ref { font-size: 0.78rem; color: var(--blue); font-weight: 600; margin-top: 4px; }
+  .bi-right { text-align: right; }
+  .bi-price { font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 800; color: var(--navy); }
+
+  /* ══════════════════════════════════════════════════
+     PAGE 7 — STAFF DASHBOARD
+  ══════════════════════════════════════════════════ */
+  .staff-dash { max-width: 1100px; margin: 0 auto; padding: 36px 2rem; }
+  .staff-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 28px; flex-wrap: wrap; gap: 16px;
+  }
+  .staff-header h2 { font-family: 'Syne', sans-serif; font-size: 1.6rem; }
+
+  .staff-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 28px; }
+  .s-stat {
+    background: white;
+    border-radius: 12px;
+    padding: 18px 20px;
+    border: 1.5px solid var(--border);
+  }
+  .s-stat .s-num { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; }
+  .s-stat .s-label { font-size: 0.78rem; color: var(--grey); margin-top: 2px; }
+  .s-stat.blue .s-num { color: var(--blue); }
+  .s-stat.gold .s-num { color: #92400E; }
+  .s-stat.green .s-num { color: var(--green); }
+  .s-stat.red .s-num { color: var(--red); }
+
+  .staff-table { width: 100%; border-collapse: collapse; }
+  .staff-table th {
+    text-align: left; padding: 12px 16px;
+    font-size: 0.75rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.05em;
+    color: var(--grey); background: var(--light);
+    border-bottom: 1.5px solid var(--border);
+  }
+  .staff-table td { padding: 14px 16px; font-size: 0.875rem; border-bottom: 1px solid var(--border); }
+  .staff-table tr:last-child td { border-bottom: none; }
+  .staff-table tr:hover td { background: #FAFBFF; }
+
+  .action-btns { display: flex; gap: 6px; }
+
+  .report-card {
+    background: linear-gradient(135deg, #057A55 0%, #065f46 100%);
+    border-radius: 14px;
+    padding: 28px;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-top: 20px;
+  }
+  .report-card h3 { font-family: 'Syne', sans-serif; font-size: 1.2rem; margin-bottom: 6px; }
+  .report-card p { font-size: 0.85rem; color: rgba(255,255,255,0.75); }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════
+     NAV
+════════════════════════════════════════════ -->
+<nav>
+  <div class="nav-logo">
+    <div class="dot"></div>
+    ZAS Petroleum
+  </div>
+  <div class="nav-links" id="mainNav">
+    <button onclick="show('home')">Home</button>
+    <button onclick="show('login')">Login</button>
+    <button onclick="show('register')" class="btn-nav-primary">Register</button>
+  </div>
+</nav>
+
+<!-- ════════════════════════════════════════════
+     PAGE 1 — HOME
+════════════════════════════════════════════ -->
+<div id="home" class="page active">
+  <div class="hero">
+    <div class="hero-inner">
+      <div class="hero-tag">⛽ ZAS Petroleum · Cape Town</div>
+      <h1>Your Car Deserves the <span>Best Service</span></h1>
+      <p>Book your vehicle service online in minutes. No phone calls, no waiting — just fast, reliable garage services at your fingertips.</p>
+      <div class="hero-btns">
+        <button class="btn btn-gold btn-lg" onclick="show('register')">Book a Service</button>
+        <button class="btn btn-outline btn-lg" style="border-color:rgba(255,255,255,0.4);color:white;" onclick="show('login')">Sign In</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="services-section">
+    <div class="section-header">
+      <h2>Our Services</h2>
+      <p>Professional vehicle care from certified technicians</p>
+    </div>
+    <div class="services-grid">
+      <div class="service-card">
+        <div class="service-icon">🔧</div>
+        <h3>Full Service</h3>
+        <p>Comprehensive vehicle inspection, oil change, filter replacements and safety checks.</p>
+        <div class="service-price">R 1,200</div>
+        <div class="service-duration">⏱ 2–3 hours</div>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">🛢️</div>
+        <h3>Oil Change</h3>
+        <p>Engine oil and filter replacement using manufacturer-recommended grade oil.</p>
+        <div class="service-price">R 450</div>
+        <div class="service-duration">⏱ 45 minutes</div>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">🔩</div>
+        <h3>Brake Service</h3>
+        <p>Brake pad inspection, replacement, and brake fluid top-up for safe stopping.</p>
+        <div class="service-price">R 850</div>
+        <div class="service-duration">⏱ 1.5 hours</div>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">🔋</div>
+        <h3>Battery Check</h3>
+        <p>Battery health test, terminal cleaning and replacement if needed.</p>
+        <div class="service-price">R 200</div>
+        <div class="service-duration">⏱ 30 minutes</div>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">❄️</div>
+        <h3>Aircon Service</h3>
+        <p>Refrigerant recharge, leak check and cabin filter replacement.</p>
+        <div class="service-price">R 650</div>
+        <div class="service-duration">⏱ 1 hour</div>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">🔍</div>
+        <h3>Vehicle Inspection</h3>
+        <p>Full safety and roadworthiness inspection with detailed condition report.</p>
+        <div class="service-price">R 350</div>
+        <div class="service-duration">⏱ 1 hour</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="steps-section">
+    <div class="steps-inner">
+      <div class="section-header">
+        <h2>How It Works</h2>
+        <p>Book your service in 4 easy steps</p>
+      </div>
+      <div class="steps-grid">
+        <div class="step">
+          <div class="step-num">1</div>
+          <h3>Create Account</h3>
+          <p>Register with your name, email, and vehicle details — takes under 2 minutes.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <h3>Choose a Service</h3>
+          <p>Browse our service menu and select the right service for your vehicle.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <h3>Pick a Date & Time</h3>
+          <p>Select an available slot on our booking calendar that works for you.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <h3>Track Your Booking</h3>
+          <p>Get a reference number and track your vehicle's service status in real time.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>© 2026 ZAS Petroleum Vehicle Service & Booking System · XISD5319MM · IIE Rosebank College</footer>
+</div>
+
+<!-- ════════════════════════════════════════════
+     PAGE 2 — LOGIN
+════════════════════════════════════════════ -->
+<div id="login" class="page">
+  <div class="auth-page">
+    <div class="auth-left">
+      <h2>Welcome back to ZAS Petroleum</h2>
+      <p>Log in to manage your bookings, view your vehicle's service history, and track your appointment status.</p>
+      <ul class="auth-features">
+        <li>View all your bookings in one place</li>
+        <li>Real-time service status updates</li>
+        <li>Manage your registered vehicles</li>
+        <li>Download service history reports</li>
+      </ul>
+    </div>
+    <div class="auth-right">
+      <div class="auth-form">
+        <div class="card">
+          <div class="card-body">
+            <h3>Sign In</h3>
+            <p class="sub">Don't have an account? <span class="auth-link" onclick="show('register')">Register here</span></p>
+            <div class="form-group">
+              <label>Email Address</label>
+              <input type="email" placeholder="you@example.com" value="sinako@example.com">
+            </div>
+            <div class="form-group">
+              <label>Password</label>
+              <input type="password" placeholder="••••••••" value="password123">
+            </div>
+            <button class="btn btn-primary btn-full" onclick="loginAs('customer')" style="margin-bottom:10px">Sign In as Customer</button>
+            <div class="divider">or</div>
+            <button class="btn btn-outline btn-full" onclick="loginAs('staff')">Sign In as Staff / Admin</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     PAGE 3 — REGISTER
+════════════════════════════════════════════ -->
+<div id="register" class="page">
+  <div class="register-page">
+    <h2 class="page-title">Create Your Account</h2>
+    <p class="page-sub">Already registered? <span class="auth-link" onclick="show('login')">Sign in here</span></p>
+    <div class="card">
+      <div class="card-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label>First Name</label>
+            <input type="text" placeholder="Sinako">
+          </div>
+          <div class="form-group">
+            <label>Last Name</label>
+            <input type="text" placeholder="Gulwa">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" placeholder="sinako@example.com">
+        </div>
+        <div class="form-group">
+          <label>Contact Number</label>
+          <input type="tel" placeholder="082 000 0000">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" placeholder="Min. 8 characters">
+          </div>
+          <div class="form-group">
+            <label>Confirm Password</label>
+            <input type="password" placeholder="Repeat password">
+          </div>
+        </div>
+        <hr style="border:none;border-top:1.5px solid var(--border);margin:20px 0">
+        <p style="font-size:0.85rem;font-weight:700;margin-bottom:14px;color:var(--navy)">Vehicle Details (optional)</p>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Make</label>
+            <input type="text" placeholder="Toyota">
+          </div>
+          <div class="form-group">
+            <label>Model</label>
+            <input type="text" placeholder="Corolla">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Year</label>
+            <input type="text" placeholder="2019">
+          </div>
+          <div class="form-group">
+            <label>Registration Number</label>
+            <input type="text" placeholder="CA 123-456">
+          </div>
+        </div>
+        <button class="btn btn-primary btn-full" onclick="loginAs('customer')" style="margin-top:8px">Create Account</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     PAGE 4 — CUSTOMER DASHBOARD
+════════════════════════════════════════════ -->
+<div id="customer" class="page">
+  <div class="dashboard">
+    <div class="dash-header">
+      <div class="dash-greeting">
+        <h2>Good morning, Sinako 👋</h2>
+        <p>Here's an overview of your bookings and vehicles.</p>
+      </div>
+      <button class="btn btn-primary" onclick="show('book')">+ Book a Service</button>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon blue">📋</div>
+        <div><div class="stat-num">4</div><div class="stat-label">Total Bookings</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon gold">⏳</div>
+        <div><div class="stat-num">1</div><div class="stat-label">Pending</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">✅</div>
+        <div><div class="stat-num">2</div><div class="stat-label">Completed</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon blue">🚗</div>
+        <div><div class="stat-num">2</div><div class="stat-label">Vehicles</div></div>
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <div>
+        <div class="card">
+          <div class="card-body">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+              <h3 class="section-title" style="margin:0">Recent Bookings</h3>
+              <button class="btn btn-sm btn-outline" onclick="show('mybookings')">View All</button>
+            </div>
+            <table class="booking-table">
+              <thead>
+                <tr><th>Service</th><th>Date</th><th>Vehicle</th><th>Status</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><b>Full Service</b></td><td>25 Jun 2026</td><td>Toyota Corolla</td><td><span class="badge badge-pending">Pending</span></td></tr>
+                <tr><td><b>Oil Change</b></td><td>10 Jun 2026</td><td>Toyota Corolla</td><td><span class="badge badge-done">Completed</span></td></tr>
+                <tr><td><b>Brake Service</b></td><td>2 May 2026</td><td>VW Polo</td><td><span class="badge badge-done">Completed</span></td></tr>
+                <tr><td><b>Battery Check</b></td><td>14 Apr 2026</td><td>VW Polo</td><td><span class="badge badge-cancel">Cancelled</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h3 class="section-title">My Vehicles</h3>
+        <div class="vehicle-card">
+          <div class="vc-make">Toyota</div>
+          <div class="vc-model">Corolla 2019</div>
+          <div class="vc-plate">CA 123-456</div>
+        </div>
+        <div class="vehicle-card" style="background:linear-gradient(135deg,#162d50 0%,#0B1F3A 100%)">
+          <div class="vc-make">Volkswagen</div>
+          <div class="vc-model">Polo 2021</div>
+          <div class="vc-plate">WC 789-012</div>
+        </div>
+        <button class="btn btn-outline btn-full" style="margin-top:4px">+ Add Vehicle</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     PAGE 5 — BOOK A SERVICE
+════════════════════════════════════════════ -->
+<div id="book" class="page">
+  <div class="booking-page">
+    <h2 class="page-title">Book a Service</h2>
+    <p class="page-sub">Complete the steps below to schedule your vehicle service appointment.</p>
+
+    <div class="steps-bar">
+      <div class="step-item"><div class="step-circle done">✓</div><span class="step-label">Service</span></div>
+      <div class="step-line done"></div>
+      <div class="step-item"><div class="step-circle active">2</div><span class="step-label active">Date & Time</span></div>
+      <div class="step-line"></div>
+      <div class="step-item"><div class="step-circle">3</div><span class="step-label">Vehicle</span></div>
+      <div class="step-line"></div>
+      <div class="step-item"><div class="step-circle">4</div><span class="step-label">Confirm</span></div>
+    </div>
+
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-body">
+        <h3 style="font-family:'Syne',sans-serif;margin-bottom:16px">Select a Service</h3>
+        <div class="service-select-grid">
+          <div class="service-option selected">
+            <h4>Full Service</h4>
+            <div class="so-price">R 1,200</div>
+            <div class="so-dur">⏱ 2–3 hours</div>
+          </div>
+          <div class="service-option">
+            <h4>Oil Change</h4>
+            <div class="so-price">R 450</div>
+            <div class="so-dur">⏱ 45 minutes</div>
+          </div>
+          <div class="service-option">
+            <h4>Brake Service</h4>
+            <div class="so-price">R 850</div>
+            <div class="so-dur">⏱ 1.5 hours</div>
+          </div>
+          <div class="service-option">
+            <h4>Battery Check</h4>
+            <div class="so-price">R 200</div>
+            <div class="so-dur">⏱ 30 minutes</div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Preferred Date</label>
+            <input type="date" value="2026-06-25">
+          </div>
+          <div class="form-group">
+            <label>Preferred Time</label>
+            <select>
+              <option>08:00 AM</option>
+              <option>09:00 AM</option>
+              <option selected>10:00 AM</option>
+              <option>11:00 AM</option>
+              <option>01:00 PM</option>
+              <option>02:00 PM</option>
+              <option>03:00 PM</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Select Vehicle</label>
+          <select>
+            <option>Toyota Corolla 2019 — CA 123-456</option>
+            <option>VW Polo 2021 — WC 789-012</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Additional Notes (optional)</label>
+          <textarea rows="3" placeholder="e.g. Strange noise when braking, check tyres..."></textarea>
+        </div>
+        <button class="btn btn-primary btn-lg btn-full" onclick="show('confirm')">Continue to Confirmation →</button>
+      </div>
+    </div>
+    <button class="btn btn-outline" onclick="show('customer')">← Back to Dashboard</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     PAGE 5b — BOOKING CONFIRMATION
+════════════════════════════════════════════ -->
+<div id="confirm" class="page">
+  <div class="booking-page">
+    <h2 class="page-title">Booking Confirmed! 🎉</h2>
+    <p class="page-sub">Your appointment has been successfully booked. Save your reference number below.</p>
+
+    <div class="ref-box" style="margin-bottom:24px">
+      <p style="font-size:0.8rem;color:var(--grey);text-transform:uppercase;letter-spacing:0.08em">Booking Reference</p>
+      <div class="ref-num">ZAS-2026-0047</div>
+      <p>Show this number when you arrive at the garage</p>
+    </div>
+
+    <div class="confirm-box">
+      <h3>Booking Summary</h3>
+      <div class="confirm-row"><span class="label">Service</span><span class="value">Full Service</span></div>
+      <div class="confirm-row"><span class="label">Date</span><span class="value">Wednesday, 25 June 2026</span></div>
+      <div class="confirm-row"><span class="label">Time</span><span class="value">10:00 AM</span></div>
+      <div class="confirm-row"><span class="label">Vehicle</span><span class="value">Toyota Corolla — CA 123-456</span></div>
+      <div class="confirm-row"><span class="label">Assigned Technician</span><span class="value">T. Nkosi</span></div>
+      <div class="confirm-row"><span class="label">Estimated Duration</span><span class="value">2–3 hours</span></div>
+      <div class="confirm-row"><span class="label">Total Cost</span><span class="value" style="color:var(--gold)">R 1,200.00</span></div>
+      <div class="confirm-row"><span class="label">Status</span><span class="value"><span class="pill pill-gold">Pending</span></span></div>
+    </div>
+
+    <div style="display:flex;gap:12px">
+      <button class="btn btn-primary" onclick="show('mybookings')">View My Bookings</button>
+      <button class="btn btn-outline" onclick="show('customer')">Back to Dashboard</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     PAGE 6 — MY BOOKINGS
+════════════════════════════════════════════ -->
+<div id="mybookings" class="page">
+  <div class="my-bookings">
+    <h2 class="page-title">My Bookings</h2>
+    <p class="page-sub">All your service appointments in one place.</p>
+
+    <div class="filter-bar">
+      <button class="filter-btn active">All</button>
+      <button class="filter-btn">Pending</button>
+      <button class="filter-btn">In Progress</button>
+      <button class="filter-btn">Completed</button>
+      <button class="filter-btn">Cancelled</button>
+    </div>
+
+    <div class="booking-item">
+      <div>
+        <div class="bi-service">Full Service</div>
+        <div class="bi-meta">📅 25 Jun 2026 · ⏰ 10:00 AM · 🚗 Toyota Corolla — CA 123-456</div>
+        <div class="bi-ref">Ref: ZAS-2026-0047</div>
+      </div>
+      <div class="bi-right">
+        <span class="badge badge-pending" style="margin-bottom:8px;display:block">Pending</span>
+        <div class="bi-price">R 1,200</div>
+        <button class="btn btn-sm btn-red" style="margin-top:8px">Cancel</button>
+      </div>
+    </div>
+
+    <div class="booking-item">
+      <div>
+        <div class="bi-service">Oil Change</div>
+        <div class="bi-meta">📅 10 Jun 2026 · ⏰ 09:00 AM · 🚗 Toyota Corolla — CA 123-456</div>
+        <div class="bi-ref">Ref: ZAS-2026-0031</div>
+      </div>
+      <div class="bi-right">
+        <span class="badge badge-done" style="margin-bottom:8px;display:block">Completed</span>
+        <div class="bi-price">R 450</div>
+      </div>
+    </div>
+
+    <div class="booking-item">
+      <div>
+        <div class="bi-service">Brake Service</div>
+        <div class="bi-meta">📅 2 May 2026 · ⏰ 11:00 AM · 🚗 VW Polo — WC 789-012</div>
+        <div class="bi-ref">Ref: ZAS-2026-0018</div>
+      </div>
+      <div class="bi-right">
+        <span class="badge badge-done" style="margin-bottom:8px;display:block">Completed</span>
+        <div class="bi-price">R 850</div>
+      </div>
+    </div>
+
+    <div class="booking-item">
+      <div>
+        <div class="bi-service">Battery Check</div>
+        <div class="bi-meta">📅 14 Apr 2026 · ⏰ 02:00 PM · 🚗 VW Polo — WC 789-012</div>
+        <div class="bi-ref">Ref: ZAS-2026-0009</div>
+      </div>
+      <div class="bi-right">
+        <span class="badge badge-cancel" style="margin-bottom:8px;display:block">Cancelled</span>
+        <div class="bi-price">R 200</div>
+      </div>
+    </div>
+
+    <button class="btn btn-outline" style="margin-top:8px" onclick="show('customer')">← Back to Dashboard</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     PAGE 7 — STAFF DASHBOARD
+════════════════════════════════════════════ -->
+<div id="staff" class="page">
+  <div class="staff-dash">
+    <div class="staff-header">
+      <div>
+        <h2>Staff Dashboard</h2>
+        <p style="color:var(--grey);font-size:0.88rem;margin-top:4px">Welcome back, T. Nkosi · Technician</p>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-outline">Generate Report</button>
+        <button class="btn btn-red btn-sm" onclick="logout()">Logout</button>
+      </div>
+    </div>
+
+    <div class="staff-stats">
+      <div class="s-stat blue"><div class="s-num">12</div><div class="s-label">Total Bookings Today</div></div>
+      <div class="s-stat gold"><div class="s-num">5</div><div class="s-label">Pending</div></div>
+      <div class="s-stat green"><div class="s-num">4</div><div class="s-label">Completed Today</div></div>
+      <div class="s-stat red"><div class="s-num">1</div><div class="s-label">Cancelled Today</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <h3 class="section-title">All Bookings — 22 June 2026</h3>
+        <table class="staff-table">
+          <thead>
+            <tr>
+              <th>Ref</th>
+              <th>Customer</th>
+              <th>Service</th>
+              <th>Vehicle</th>
+              <th>Time</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="color:var(--blue);font-weight:600">ZAS-0047</td>
+              <td><b>Sinako Gulwa</b></td>
+              <td>Full Service</td>
+              <td>Toyota Corolla</td>
+              <td>10:00 AM</td>
+              <td><span class="badge badge-pending">Pending</span></td>
+              <td>
+                <div class="action-btns">
+                  <button class="btn btn-sm btn-primary">In Progress</button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td style="color:var(--blue);font-weight:600">ZAS-0046</td>
+              <td><b>Achuma Madubula</b></td>
+              <td>Oil Change</td>
+              <td>BMW 3 Series</td>
+              <td>08:30 AM</td>
+              <td><span class="badge badge-progress">In Progress</span></td>
+              <td>
+                <div class="action-btns">
+                  <button class="btn btn-sm btn-green">Complete</button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td style="color:var(--blue);font-weight:600">ZAS-0045</td>
+              <td><b>Banathi Maholwane</b></td>
+              <td>Brake Service</td>
+              <td>Honda Civic</td>
+              <td>08:00 AM</td>
+              <td><span class="badge badge-done">Completed</span></td>
+              <td><span style="color:var(--grey);font-size:0.8rem">—</span></td>
+            </tr>
+            <tr>
+              <td style="color:var(--blue);font-weight:600">ZAS-0044</td>
+              <td><b>Sinoxolo Mkosi</b></td>
+              <td>Aircon Service</td>
+              <td>Ford Ranger</td>
+              <td>09:00 AM</td>
+              <td><span class="badge badge-pending">Pending</span></td>
+              <td>
+                <div class="action-btns">
+                  <button class="btn btn-sm btn-primary">In Progress</button>
+                  <button class="btn btn-sm btn-red">Cancel</button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td style="color:var(--blue);font-weight:600">ZAS-0043</td>
+              <td><b>J. Williams</b></td>
+              <td>Battery Check</td>
+              <td>Nissan NP200</td>
+              <td>11:00 AM</td>
+              <td><span class="badge badge-pending">Pending</span></td>
+              <td>
+                <div class="action-btns">
+                  <button class="btn btn-sm btn-primary">In Progress</button>
+                  <button class="btn btn-sm btn-red">Cancel</button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="report-card">
+      <div>
+        <h3>📊 Generate Service Report</h3>
+        <p>View total bookings, revenue, and service breakdown for any date range.</p>
+      </div>
+      <button class="btn btn-gold btn-lg">Generate Report</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function show(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+    updateNav(id);
+  }
+
+  function updateNav(id) {
+    const nav = document.getElementById('mainNav');
+    const customerPages = ['customer','book','confirm','mybookings'];
+    const staffPages = ['staff'];
+
+    if (customerPages.includes(id)) {
+      nav.innerHTML = `
+        <button onclick="show('customer')">Dashboard</button>
+        <button onclick="show('book')">Book Service</button>
+        <button onclick="show('mybookings')">My Bookings</button>
+        <button onclick="logout()" class="btn-nav-primary">Logout</button>`;
+    } else if (staffPages.includes(id)) {
+      nav.innerHTML = `
+        <button onclick="show('staff')">Dashboard</button>
+        <button onclick="logout()" class="btn-nav-primary">Logout</button>`;
+    } else {
+      nav.innerHTML = `
+        <button onclick="show('home')">Home</button>
+        <button onclick="show('login')">Login</button>
+        <button onclick="show('register')" class="btn-nav-primary">Register</button>`;
+    }
+  }
+
+  function loginAs(role) {
+    if (role === 'customer') show('customer');
+    else show('staff');
+  }
+
+  function logout() { show('home'); }
+
+  // Service option selection
+  document.querySelectorAll('.service-option').forEach(opt => {
+    opt.addEventListener('click', () => {
+      document.querySelectorAll('.service-option').forEach(o => o.classList.remove('selected'));
+      opt.classList.add('selected');
+    });
+  });
+
+  // Filter buttons
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
